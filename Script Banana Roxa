@@ -1,0 +1,647 @@
+--[[
+    Script: Banana Roxa - Painel Premium para Grow a Garden 2
+    Plataforma: Roblox
+    Executor: Delta (iOS)
+    Tema: Black UI com detalhes em Roxo Neon
+    Autor: Assistente IA
+]]
+
+--[[
+    AVISO: Este script é fornecido apenas para fins educacionais.
+    O uso de exploits em jogos viola os Termos de Serviço da Roblox.
+    Use por sua conta e risco.
+]]
+
+-- ============================================================
+-- BIBLIOTECA DE SEGURANÇA E COMPATIBILIDADE PARA DELTA iOS
+-- ============================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Verificação de ambiente para evitar erros no Delta
+if not LocalPlayer then
+    warn("Banana Roxa: LocalPlayer não encontrado. Aguardando...")
+    repeat wait(0.5) until Players.LocalPlayer
+    LocalPlayer = Players.LocalPlayer
+end
+
+-- ============================================================
+-- CRIAÇÃO DA INTERFACE PRINCIPAL
+-- ============================================================
+
+-- Função para criar um elemento UI com estilo padronizado
+local function createStyledElement(parent, className, properties)
+    local element = Instance.new(className)
+    for prop, value in pairs(properties) do
+        element[prop] = value
+    end
+    element.Parent = parent or game.CoreGui
+    return element
+end
+
+-- Função para criar um gradient de brilho roxo neon
+local function createNeonGlow(transparency)
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 0, 255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(200, 0, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 0, 255))
+    })
+    gradient.Transparency = NumberSequence.new(transparency or 0.3)
+    return gradient
+end
+
+-- ============================================================
+-- CONSTRUÇÃO DO PAINEL PRINCIPAL
+-- ============================================================
+
+local screenGui = createStyledElement(nil, "ScreenGui", {
+    Name = "BananaRoxaGUI",
+    IgnoreGuiInset = true,
+    ResetOnSpawn = false
+})
+
+-- Frame Principal com Glass Effect
+local mainFrame = createStyledElement(screenGui, "Frame", {
+    Name = "MainFrame",
+    BackgroundColor3 = Color3.fromRGB(15, 15, 20),
+    BackgroundTransparency = 0.15,
+    BorderSizePixel = 0,
+    Position = UDim2.new(0.5, -200, 0.5, -250),
+    Size = UDim2.new(0, 400, 0, 500),
+    ClipsDescendants = true
+})
+
+-- Aplicando efeito de vidro (Glass Effect) usando background com transparência e blur
+local glassEffect = createStyledElement(mainFrame, "Frame", {
+    Name = "GlassEffect",
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.9,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0),
+    Position = UDim2.new(0, 0, 0, 0)
+})
+
+-- Borda com gradiente roxo neon (contorno)
+local borderFrame = createStyledElement(mainFrame, "Frame", {
+    Name = "BorderGlow",
+    BackgroundColor3 = Color3.fromRGB(150, 0, 255),
+    BackgroundTransparency = 0.6,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 4, 1, 4),
+    Position = UDim2.new(0, -2, 0, -2),
+    ZIndex = 0
+})
+
+-- Adicionando gradiente à borda
+local borderGradient = createNeonGlow(0.4)
+borderGradient.Parent = borderFrame
+
+-- Sombra suave do painel
+local shadow = createStyledElement(mainFrame, "Frame", {
+    Name = "Shadow",
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.7,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 20, 1, 20),
+    Position = UDim2.new(0, -10, 0, -10),
+    ZIndex = -1
+})
+
+-- Arredondamento das bordas
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = mainFrame
+
+local glassCorner = Instance.new("UICorner")
+glassCorner.CornerRadius = UDim.new(0, 16)
+glassCorner.Parent = glassEffect
+
+local borderCorner = Instance.new("UICorner")
+borderCorner.CornerRadius = UDim.new(0, 16)
+borderCorner.Parent = borderFrame
+
+local shadowCorner = Instance.new("UICorner")
+shadowCorner.CornerRadius = UDim.new(0, 16)
+shadowCorner.Parent = shadow
+
+-- ============================================================
+-- CABEÇALHO COM TÍTULO E CONTROLES
+-- ============================================================
+
+local header = createStyledElement(mainFrame, "Frame", {
+    Name = "Header",
+    BackgroundColor3 = Color3.fromRGB(20, 20, 30),
+    BackgroundTransparency = 0.3,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 50),
+    Position = UDim2.new(0, 0, 0, 0)
+})
+
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 16)
+headerCorner.Parent = header
+
+-- Título "Banana Roxa" com ícone
+local title = createStyledElement(header, "TextLabel", {
+    Name = "Title",
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    Position = UDim2.new(0, 20, 0, 0),
+    Size = UDim2.new(0, 200, 1, 0),
+    Text = "🍇 Banana Roxa",
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextScaled = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
+})
+
+-- Efeito de brilho no título (glow)
+local titleGlow = createStyledElement(header, "Frame", {
+    Name = "TitleGlow",
+    BackgroundColor3 = Color3.fromRGB(150, 0, 255),
+    BackgroundTransparency = 0.7,
+    BorderSizePixel = 0,
+    Size = UDim2.new(0, 200, 1, 0),
+    Position = UDim2.new(0, 20, 0, 0),
+    ZIndex = -1
+})
+
+local titleGlowCorner = Instance.new("UICorner")
+titleGlowCorner.CornerRadius = UDim.new(0, 8)
+titleGlowCorner.Parent = titleGlow
+
+-- Botão Minimizar
+local minimizeBtn = createStyledElement(header, "TextButton", {
+    Name = "MinimizeBtn",
+    BackgroundTransparency = 1,
+    Position = UDim2.new(1, -80, 0, 5),
+    Size = UDim2.new(0, 30, 0, 30),
+    Text = "─",
+    TextColor3 = Color3.fromRGB(200, 200, 200),
+    TextScaled = true,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
+})
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 8)
+minCorner.Parent = minimizeBtn
+
+-- Botão Fechar
+local closeBtn = createStyledElement(header, "TextButton", {
+    Name = "CloseBtn",
+    BackgroundTransparency = 1,
+    Position = UDim2.new(1, -40, 0, 5),
+    Size = UDim2.new(0, 30, 0, 30),
+    Text = "✕",
+    TextColor3 = Color3.fromRGB(255, 80, 80),
+    TextScaled = true,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
+})
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeBtn
+
+-- ============================================================
+-- ÁREA DE CONTEÚDO COM SCROLL
+-- ============================================================
+
+local contentFrame = createStyledElement(mainFrame, "Frame", {
+    Name = "Content",
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 10, 0, 55),
+    Size = UDim2.new(1, -20, 1, -65)
+})
+
+-- ScrollView para conteúdo
+local scrollView = createStyledElement(contentFrame, "ScrollingFrame", {
+    Name = "ScrollView",
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 1, 0),
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    ScrollBarThickness = 4,
+    ScrollBarImageColor3 = Color3.fromRGB(150, 0, 255),
+    VerticalScrollBarPosition = Enum.VerticalScrollBarPosition.Right
+})
+
+-- Layout automático para scroll
+local scrollLayout = Instance.new("UIListLayout")
+scrollLayout.Parent = scrollView
+scrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+scrollLayout.Padding = UDim.new(0, 8)
+
+-- ============================================================
+-- FUNÇÕES PARA CRIAR ELEMENTOS DE INFORMAÇÃO
+-- ============================================================
+
+-- Função para criar um painel de seção com efeito neon
+local function createSection(titleText)
+    local section = createStyledElement(scrollView, "Frame", {
+        BackgroundColor3 = Color3.fromRGB(20, 20, 30),
+        BackgroundTransparency = 0.5,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, -10, 0, 60),
+        AutomaticSize = Enum.AutomaticSize.Y
+    })
+    
+    local sectionCorner = Instance.new("UICorner")
+    sectionCorner.CornerRadius = UDim.new(0, 12)
+    sectionCorner.Parent = section
+    
+    -- Título da seção
+    local sectionTitle = createStyledElement(section, "TextLabel", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 25),
+        Text = titleText,
+        TextColor3 = Color3.fromRGB(200, 200, 255),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.GothamSemibold,
+        TextSize = 16,
+        TextScaled = false
+    })
+    
+    -- Linha divisória roxa neon
+    local divider = createStyledElement(section, "Frame", {
+        BackgroundColor3 = Color3.fromRGB(150, 0, 255),
+        BackgroundTransparency = 0.6,
+        Size = UDim2.new(0.8, 0, 0, 2),
+        Position = UDim2.new(0.1, 0, 0, 25)
+    })
+    
+    local dividerGlow = createNeonGlow(0.5)
+    dividerGlow.Parent = divider
+    
+    -- Container para conteúdo da seção
+    local contentContainer = createStyledElement(section, "Frame", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 5, 0, 30),
+        Size = UDim2.new(1, -10, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y
+    })
+    
+    return section, contentContainer
+end
+
+-- ============================================================
+-- CRIAÇÃO DAS SEÇÕES
+-- ============================================================
+
+-- Seção: Meu Jardim
+local myGardenSection, myGardenContent = createSection("🌸 Meu Jardim")
+
+-- Seção: Outros Jardins
+local otherGardenSection, otherGardenContent = createSection("🌿 Outros Jardins")
+
+-- ============================================================
+-- ELEMENTOS DE INFORMAÇÃO DINÂMICOS
+-- ============================================================
+
+-- Função para criar um item de informação com valor
+local function createInfoItem(parent, labelText, initialValue, isTotal)
+    local frame = createStyledElement(parent, "Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 25),
+        AutomaticSize = Enum.AutomaticSize.Y
+    })
+    
+    local label = createStyledElement(frame, "TextLabel", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0.5, 0, 1, 0),
+        Text = labelText,
+        TextColor3 = Color3.fromRGB(200, 200, 200),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Font = Enum.Font.Gotham,
+        TextSize = 14,
+        TextScaled = false
+    })
+    
+    local valueLabel = createStyledElement(frame, "TextLabel", {
+        Name = "Value",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0.5, 0, 1, 0),
+        Position = UDim2.new(0.5, 0, 0, 0),
+        Text = tostring(initialValue or "0"),
+        TextColor3 = Color3.fromRGB(150, 0, 255),
+        TextXAlignment = Enum.TextXAlignment.Right,
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        TextScaled = false
+    })
+    
+    if isTotal then
+        -- Destacar valor total com glow
+        local glow = createStyledElement(valueLabel, "Frame", {
+            BackgroundColor3 = Color3.fromRGB(150, 0, 255),
+            BackgroundTransparency = 0.7,
+            Size = UDim2.new(1, 10, 1, 0),
+            Position = UDim2.new(0, 0, 0, 0),
+            ZIndex = -1
+        })
+        local glowCorner = Instance.new("UICorner")
+        glowCorner.CornerRadius = UDim.new(0, 4)
+        glowCorner.Parent = glow
+    end
+    
+    return label, valueLabel
+end
+
+-- Adicionando itens de informação para "Meu Jardim"
+local myTotalLabel, myTotalValue = createInfoItem(myGardenContent, "💰 Valor Total:", 0, true)
+local myFruitsLabel, myFruitsValue = createInfoItem(myGardenContent, "🍎 Frutas:", 0, false)
+
+-- ============================================================
+-- SISTEMA DE OBTENÇÃO DE DADOS DO JOGO
+-- ============================================================
+
+local fruitValues = {
+    Apple = 10,
+    Banana = 15,
+    Cherry = 20,
+    Orange = 25,
+    Lemon = 30,
+    Strawberry = 40,
+    Grape = 50,
+    Watermelon = 100,
+    GoldenApple = 200,
+    DiamondFruit = 500
+}
+
+-- Função para obter o valor total das frutas de um jogador
+local function getPlayerFruitValue(player)
+    local total = 0
+    local fruits = {}
+    
+    -- Tentativa de encontrar os dados do jardim do jogador
+    local playerGui = player:FindFirstChild("PlayerGui")
+    if playerGui then
+        -- Procurar por indicadores de frutas no GUI do jogador
+        for _, child in ipairs(playerGui:GetDescendants()) do
+            if child:IsA("TextLabel") and child.Name and child.Name:match("Fruit") then
+                local text = child.Text
+                if text then
+                    -- Tentar extrair número do texto
+                    local num = tonumber(text:match("%d+"))
+                    if num then
+                        total = total + num
+                        table.insert(fruits, {name = child.Name, value = num})
+                    end
+                end
+            end
+        end
+    end
+    
+    -- Fallback: tentar encontrar no workspace
+    if total == 0 then
+        local character = player.Character
+        if character then
+            for _, child in ipairs(character:GetDescendants()) do
+                if child:IsA("Tool") and child.Name:match("Fruit") then
+                    total = total + (fruitValues[child.Name] or 10)
+                    table.insert(fruits, {name = child.Name, value = fruitValues[child.Name] or 10})
+                end
+            end
+        end
+    end
+    
+    return total, fruits
+end
+
+-- ============================================================
+-- ATUALIZAÇÃO DOS DADOS EM TEMPO REAL
+-- ============================================================
+
+local function updateAllData()
+    -- Atualizar dados do jogador local
+    local myTotal, myFruits = getPlayerFruitValue(LocalPlayer)
+    myTotalValue.Text = tostring(myTotal)
+    
+    local fruitNames = {}
+    for _, fruit in ipairs(myFruits) do
+        table.insert(fruitNames, fruit.name .. ": " .. fruit.value)
+    end
+    myFruitsValue.Text = table.concat(fruitNames, ", ") or "Nenhuma fruta"
+    
+    -- Limpar conteúdo de outros jogadores
+    for _, child in ipairs(otherGardenContent:GetChildren()) do
+        if child.Name == "PlayerItem" then
+            child:Destroy()
+        end
+    end
+    
+    -- Atualizar dados de outros jogadores
+    local totalServerValue = 0
+    local playerList = {}
+    
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            local total, fruits = getPlayerFruitValue(player)
+            totalServerValue = totalServerValue + total
+            table.insert(playerList, {
+                player = player,
+                total = total,
+                fruits = fruits
+            })
+        end
+    end
+    
+    -- Ordenar por valor total (decrescente)
+    table.sort(playerList, function(a, b) return a.total > b.total end)
+    
+    -- Criar elementos para cada jogador
+    for _, data in ipairs(playerList) do
+        local playerItem = createStyledElement(otherGardenContent, "Frame", {
+            Name = "PlayerItem",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 20),
+            AutomaticSize = Enum.AutomaticSize.Y
+        })
+        
+        local nameLabel = createStyledElement(playerItem, "TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0.3, 0, 1, 0),
+            Text = data.player.Name,
+            TextColor3 = Color3.fromRGB(180, 180, 200),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Font = Enum.Font.Gotham,
+            TextSize = 12,
+            TextScaled = false
+        })
+        
+        local totalLabel = createStyledElement(playerItem, "TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0.35, 0, 1, 0),
+            Position = UDim2.new(0.3, 0, 0, 0),
+            Text = "💰 " .. data.total,
+            TextColor3 = Color3.fromRGB(150, 0, 255),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Font = Enum.Font.GothamBold,
+            TextSize = 12,
+            TextScaled = false
+        })
+        
+        local fruitsLabel = createStyledElement(playerItem, "TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0.35, 0, 1, 0),
+            Position = UDim2.new(0.65, 0, 0, 0),
+            Text = table.concat(fruits, ", "):sub(1, 40) .. (table.concat(fruits, ", "):len() > 40 and "..." or ""),
+            TextColor3 = Color3.fromRGB(150, 150, 180),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Font = Enum.Font.Gotham,
+            TextSize = 10,
+            TextScaled = false
+        })
+    end
+    
+    -- Atualizar tamanho do canvas do scroll
+    scrollView.CanvasSize = UDim2.new(0, 0, 0, scrollLayout.AbsoluteContentSize.Y + 20)
+end
+
+-- ============================================================
+-- SISTEMA DE DRAG (ARRASAR PAINEL)
+-- ============================================================
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- ============================================================
+-- CONTROLES DO PAINEL (MINIMIZAR, FECHAR, ETC)
+-- ============================================================
+
+local isMinimized = false
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    local targetSize = isMinimized and UDim2.new(0, 400, 0, 50) or UDim2.new(0, 400, 0, 500)
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local tween = TweenService:Create(mainFrame, tweenInfo, {Size = targetSize})
+    tween:Play()
+    
+    -- Esconder/mostrar conteúdo
+    contentFrame.Visible = not isMinimized
+    minimizeBtn.Text = isMinimized and "□" or "─"
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    wait(0.5)
+    screenGui:Destroy()
+end)
+
+-- ============================================================
+-- EFEITOS DE ANIMAÇÃO E BRILHO NOS BOTÕES
+-- ============================================================
+
+-- Efeito hover nos botões
+local function setupButtonHover(button, glowColor)
+    local originalTransparency = button.BackgroundTransparency
+    button.MouseEnter:Connect(function()
+        local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        local tween = TweenService:Create(button, tweenInfo, {
+            BackgroundTransparency = 0.8,
+            TextColor3 = glowColor or Color3.fromRGB(200, 0, 255)
+        })
+        tween:Play()
+    end)
+    button.MouseLeave:Connect(function()
+        local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        local tween = TweenService:Create(button, tweenInfo, {
+            BackgroundTransparency = originalTransparency or 1,
+            TextColor3 = Color3.fromRGB(200, 200, 200)
+        })
+        tween:Play()
+    end)
+end
+
+setupButtonHover(minimizeBtn, Color3.fromRGB(150, 0, 255))
+setupButtonHover(closeBtn, Color3.fromRGB(255, 80, 80))
+
+-- ============================================================
+-- LOOP DE ATUALIZAÇÃO AUTOMÁTICA
+-- ============================================================
+
+-- Atualizar a cada 2 segundos
+local updateConnection
+updateConnection = RunService.Heartbeat:Connect(function()
+    if mainFrame.Visible then
+        updateAllData()
+    end
+end)
+
+-- Atualização imediata ao iniciar
+task.wait(1)
+updateAllData()
+
+-- ============================================================
+-- ANIMAÇÃO DE ABERTURA SUAVE
+-- ============================================================
+
+mainFrame.BackgroundTransparency = 1
+mainFrame.Size = UDim2.new(0, 400, 0, 0)
+
+local openTweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local openTween = TweenService:Create(mainFrame, openTweenInfo, {
+    BackgroundTransparency = 0.15,
+    Size = UDim2.new(0, 400, 0, 500)
+})
+openTween:Play()
+
+-- ============================================================
+-- FINALIZAÇÃO E LIMPEZA
+-- ============================================================
+
+print("🍇 Banana Roxa carregado com sucesso!")
+print("📱 Otimizado para Delta iOS - Grow a Garden 2")
+
+-- Função de limpeza para evitar memory leaks
+local function cleanup()
+    if updateConnection then
+        updateConnection:Disconnect()
+    end
+    screenGui:Destroy()
+end
+
+-- Cleanup quando o script for interrompido
+game:GetService("RunService").Stepped:Connect(function()
+    if not screenGui.Parent and screenGui then
+        cleanup()
+    end
+end)
+
+-- ============================================================
+-- FIM DO SCRIPT
+-- ============================================================
